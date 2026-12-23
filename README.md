@@ -27,9 +27,13 @@ l'architecture x86 et utilise /MT (ou /MTd en Debug).
   de reconnaissance.
 - Naviguer dans l'arbre **fichier → type → nom/ID → langue**. Chaque feuille
   affiche la taille, l'offset fichier et la page de codes si disponible.
-- Aperçu : images BITMAP et GROUP_ICON, images PNG/JPEG/GIF incorporées,
-  chaînes STRING, informations VERSION, textes HTML et manifestes.
-  Tous les autres types disposent d'un aperçu hexadécimal (Ctrl+H).
+- Aperçu des bitmaps, des icônes et des curseurs, seuls ou en groupe, et des
+  images BMP, PNG, JPEG, GIF et TIFF incorporées. Ces formats d'image ainsi
+  que les fichiers ICO et CUR peuvent aussi être ouverts directement.
+- Vue texte pour les chaînes STRING avec leurs identifiants, les informations
+  VERSION, les menus, les dialogues, les raccourcis, le code source HTML, les
+  manifestes et les données reconnues comme texte. Ctrl+H bascule entre
+  l'aperçu et les octets en hexadécimal.
 - **Export brut** (Ctrl+S) : octets exacts de la feuille, sans transformation.
 - **Export natif** : BMP, ICO, CUR (reconstitution des groupes),
   PNG/JPEG/GIF, ANI, HTML, MANIFEST, TXT UTF-16LE pour STRING/VERSION.
@@ -61,9 +65,8 @@ ressources. Les ressources d'un PE 64 bits sont lisibles sur un système 32 bits
 - Aperçu hexadécimal et texte limité à 64 Kio (sauf STRING/VERSION structurés) ;
   l'export brut n'est pas tronqué. Aperçu image limité à 32 Mio et 8192 pixels
   par dimension. La prise en charge des décodages dépend de GDI+ du système.
-- DIALOG, MENU, ACCELERATOR, MESSAGETABLE et autres types restent consultables
-  en hexadécimal et exportables à l'identique ; pas de décompilation en .rc
-  ni d'aperçu interactif de dialogue.
+- Les dialogues et les menus sont présentés sous forme de liste. Les formats
+  sans aperçu dédié restent consultables en hexadécimal et exportables à l'identique.
 - Pour les groupes d'icônes et de curseurs, préférence donnée à la même
   langue, puis à la langue neutre, enfin à la première variante disponible.
 - Les chemins utilisent les dialogues classiques Win32 (MAX_PATH).

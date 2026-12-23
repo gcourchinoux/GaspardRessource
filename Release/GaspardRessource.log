@@ -1,0 +1,22 @@
+﻿Build started 23/12/2026 21:25:27.
+     1>Project "E:\GaspardRessource\GaspardRessource.vcxproj" on node 2 (rebuild target(s)).
+     1>CoreClean:
+         nmake /nologo /f Makefile CFG=Release clean
+         	if exist "build\Release" rmdir /s /q "build\Release"
+       Rebuild:
+         nmake /nologo /f Makefile CFG=Release clean && nmake /nologo /f Makefile CFG=Release
+         	if exist "build\Release" rmdir /s /q "build\Release"
+         	if not exist "build\Release" mkdir "build\Release"
+         	cl.exe /nologo /W4 /EHsc /DUNICODE /D_UNICODE /DWINVER=0x0501 /D_WIN32_WINNT=0x0501 /D_WIN32_IE=0x0600 /O2 /MT /DNDEBUG /c src\main.cpp /Fo"build\Release\main.obj" /Fd"build\Release\compiler.pdb"
+         main.cpp
+         	cl.exe /nologo /W4 /EHsc /DUNICODE /D_UNICODE /DWINVER=0x0501 /D_WIN32_WINNT=0x0501 /D_WIN32_IE=0x0600 /O2 /MT /DNDEBUG /c src\resources.cpp /Fo"build\Release\resources.obj" /Fd"build\Release\compiler.pdb"
+         resources.cpp
+     1>src\resources.cpp(276): warning C4512: 'gr::PE' : assignment operator could not be generated
+                 src\resources.cpp(154) : see declaration of 'gr::PE'
+         	rc.exe /nologo /fo "build\Release\app.res" src\app.rc
+         	link.exe /nologo /MACHINE:X86 /SUBSYSTEM:WINDOWS,5.01 /OPT:REF /OPT:ICF /OUT:"build\Release\GaspardRessource.exe" /PDB:"build\Release\GaspardRessource.pdb" build\Release\main.obj build\Release\resources.obj build\Release\app.res kernel32.lib user32.lib gdi32.lib comctl32.lib comdlg32.lib shell32.lib ole32.lib gdiplus.lib
+     1>Done Building Project "E:\GaspardRessource\GaspardRessource.vcxproj" (rebuild target(s)).
+
+Build succeeded.
+
+Time Elapsed 00:00:02.61
