@@ -1,0 +1,11 @@
+/build/
+*.obj
+*.pdb
+*.ilk
+*.exe
+*.sdf
+*.suo
+*.user
+*.ncb
+*.aps
+ipch/
