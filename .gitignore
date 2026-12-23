@@ -9,3 +9,4 @@
 *.ncb
 *.aps
 ipch/
+/.vs/

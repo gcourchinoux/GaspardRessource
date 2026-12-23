@@ -1,4 +1,4 @@
-﻿Build started 23/12/2026 21:25:27.
+﻿Build started 23/12/2026 21:51:06.
      1>Project "E:\GaspardRessource\GaspardRessource.vcxproj" on node 2 (rebuild target(s)).
      1>CoreClean:
          nmake /nologo /f Makefile CFG=Release clean
@@ -19,4 +19,4 @@
 
 Build succeeded.
 
-Time Elapsed 00:00:02.61
+Time Elapsed 00:00:02.24

@@ -307,7 +307,7 @@ namespace gr
         // Win32 .res begins with a zero-length, type/name #0 marker.
         require(f.d(0) == 0 && f.d(4) == 32 && f.d(8) == 0xffff && f.d(12) == 0xffff);
         f.check(0, 32);
-        c.format = L"RES Win32";
+        c.format = L"Win32 RES";
         size_t o = 32;
         while (o < f.n)
         {
@@ -356,7 +356,7 @@ namespace gr
         {
             items.clear();
             format.clear();
-            error = L"Format non pris en charge ou ressources endommagees.";
+            error = L"Unsupported file format or damaged resources.";
             return false;
         }
     }
@@ -385,7 +385,7 @@ namespace gr
             s << L"\r\n";
         }
         if (n < size)
-            s << L"\r\n[Apercu limite a 64 Kio ; export integral.]";
+            s << L"\r\n[Preview limited to 64 KiB. Export includes all bytes.]";
         return s.str();
     }
 
@@ -537,16 +537,16 @@ namespace gr
         size_t p = extended ? 26 : 18;
         std::wstring menu = templateField(b, p, true);
         std::wstring windowClass = templateField(b, p, true);
-        s << L"Dialogue  " << escaped(templateField(b, p, false)) << L"\r\n";
+        s << L"Dialog  " << escaped(templateField(b, p, false)) << L"\r\n";
         if (!menu.empty())
             s << L"Menu  " << escaped(menu) << L"\r\n";
         if (!windowClass.empty())
-            s << L"Classe  " << escaped(windowClass) << L"\r\n";
+            s << L"Class  " << escaped(windowClass) << L"\r\n";
         if (style & 0x40)
         {
             b.check(p, extended ? 6 : 2);
             p += extended ? 6 : 2;
-            s << L"Police  " << escaped(templateField(b, p, false)) << L"\r\n";
+            s << L"Font  " << escaped(templateField(b, p, false)) << L"\r\n";
         }
         for (Word i = 0; i < count; ++i)
         {
@@ -578,7 +578,7 @@ namespace gr
             if (flags & 16)
                 s << L"Alt+";
             if (flags & 4)
-                s << L"Maj+";
+                s << L"Shift+";
             if (key >= 32 && key < 127 && (!(flags & 1)
                                           || (key >= '0' && key <= '9')
                                           || (key >= 'A' && key <= 'Z') || key == 32))
@@ -639,14 +639,14 @@ namespace gr
                               : (r.name.id - 1) * 16 + i)
                       << L" : " << escaped(value) << L"\r\n";
             }
-            return s.str().empty() ? L"(Bloc de chaines vide)" : s.str();
+            return s.str().empty() ? L"(Empty string block)" : s.str();
         }
         catch (const std::exception&)
         {
             if (r.type.id == 6)
-                return L"Bloc STRING invalide.";
+                return L"Invalid STRING block.";
             if (r.type.id == 16)
-                return L"Bloc VERSION invalide.";
+                return L"Invalid VERSION block.";
             return L"";
         }
     }

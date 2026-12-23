@@ -145,14 +145,14 @@ int main()
     r.size = 26;
     b.assign(r.size, 0);
     w(b, 22, L'D');
-    check(textPreview(r, &b[0]) == L"Dialogue  D\r\n", "dialog preview");
+    check(textPreview(r, &b[0]) == L"Dialog  D\r\n", "dialog preview");
     r.type = Key(9);
     r.size = 8;
     b.assign(r.size, 0);
-    w(b, 0, 0x89);
+    w(b, 0, 0x8d);
     w(b, 2, L'O');
     w(b, 4, 101);
-    check(textPreview(r, &b[0]) == L"Ctrl+O  #101\r\n", "accelerator preview");
+    check(textPreview(r, &b[0]) == L"Ctrl+Shift+O  #101\r\n", "accelerator preview");
     r.type = Key(2);
     r.size = 44;
     b.assign(44, 0);

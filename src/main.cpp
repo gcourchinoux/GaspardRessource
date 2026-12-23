@@ -148,7 +148,7 @@ static void populate()
         if (!n)
             n = node(t, keyLabel(r.name), 0);
         std::wostringstream label;
-        label << L"Langue " << keyLabel(r.language) << L"  (" << r.size << L" octets)";
+        label << L"Language " << keyLabel(r.language) << L"  (" << r.size << L" bytes)";
         HTREEITEM leaf = node(n, label.str(), LPARAM(i + 1));
         if (!first)
             first = leaf;
@@ -217,7 +217,7 @@ static std::wstring utfText(const Byte* p, size_t size)
         lines += t[i];
     }
     if (size > 65536)
-        lines += L"\r\n[Apercu tronque]";
+        lines += L"\r\n[Preview truncated]";
     return lines;
 }
 
@@ -400,14 +400,14 @@ static void showSelection()
     EnableMenuItem(m, ID_HEX, MF_BYCOMMAND | (valid ? MF_ENABLED : MF_GRAYED));
     EnableMenuItem(m, ID_ALL, MF_BYCOMMAND | (catalog.items.empty() ? MF_GRAYED : MF_ENABLED));
     CheckMenuItem(m, ID_HEX, MF_BYCOMMAND | (hexOnly ? MF_CHECKED : MF_UNCHECKED));
-    std::wstring output, header = L"Lecture seule";
+    std::wstring output, header = L"Read-only";
     bool         visual = false;
     if (valid)
     {
         const Resource&     r = catalog.items[selected];
         std::wostringstream s;
         s << typeLabel(r.type) << L" / " << keyLabel(r.name) << L" / " << keyLabel(r.language)
-          << L"  |  " << r.size << L" octets";
+          << L"  |  " << r.size << L" bytes";
         header = s.str();
         if (!hexOnly)
         {
@@ -423,16 +423,16 @@ static void showSelection()
             output = hexPreview(data + r.offset, r.size);
         std::wostringstream st;
         st << catalog.format << L"  |  Offset 0x" << std::hex << r.offset << L"  |  Code page "
-           << std::dec << r.codePage << L"  |  " << catalog.items.size() << L" ressources";
+           << std::dec << r.codePage << L"  |  " << catalog.items.size() << L" resources";
         say(st.str());
     }
     else
     {
-        output = source.empty() ? L"Ouvrez un fichier PE ou .res pour parcourir ses ressources."
-                                : L"Selectionnez une langue dans l'arborescence.";
+        output = source.empty() ? L"Open a PE, .res, or image file to browse its contents."
+                                : L"Select a resource language in the tree.";
         say(source.empty()
-                ? L"Pret"
-                : catalog.format + L" | " + number(Dword(catalog.items.size())) + L" ressources");
+                ? L"Ready"
+                : catalog.format + L" | " + number(Dword(catalog.items.size())) + L" resources");
     }
     SetWindowTextW(details, header.c_str());
     SetWindowTextW(edit, output.c_str());
@@ -447,14 +447,14 @@ static bool openPath(const std::wstring& path)
         path.c_str(), GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (f == INVALID_HANDLE_VALUE)
     {
-        alert(L"Impossible d'ouvrir le fichier en lecture.");
+        alert(L"Could not open the file for reading.");
         return false;
     }
     LARGE_INTEGER size;
     if (!GetFileSizeEx(f, &size) || size.QuadPart <= 0 || size.QuadPart > maxFile)
     {
         CloseHandle(f);
-        alert(L"Fichier vide ou superieur a 2 Gio.");
+        alert(L"The file is empty or larger than 2 GiB.");
         return false;
     }
     HANDLE      map = CreateFileMappingW(f, 0, PAGE_READONLY, 0, 0, 0);
@@ -464,7 +464,7 @@ static bool openPath(const std::wstring& path)
         if (map)
             CloseHandle(map);
         CloseHandle(f);
-        alert(L"Impossible de mapper le fichier.");
+        alert(L"Could not map the file.");
         return false;
     }
     Catalog      next;
@@ -515,10 +515,10 @@ static void openDialog()
     of.hwndOwner                 = frame;
     of.lpstrFile                 = path;
     of.nMaxFile                  = MAX_PATH;
+    of.lpstrTitle                = L"Open Resource File or Image";
     of.lpstrFilter =
-        L"Ressources Windows et images\0*.exe;*.dll;*.sys;*.ocx;*.cpl;*.scr;*.mui;*.res;*.fon;"
-        L"*.ico;*.cur;*.bmp;*.png;*.jpg;*.jpeg;*.gif;*.tif;*.tiff\0Tous les "
-        L"fichiers\0*.*\0";
+        L"Windows resources and images\0*.exe;*.dll;*.sys;*.ocx;*.cpl;*.scr;*.mui;*.res;*.fon;"
+        L"*.ico;*.cur;*.bmp;*.png;*.jpg;*.jpeg;*.gif;*.tif;*.tiff\0All files\0*.*\0";
     of.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
     if (GetOpenFileNameW(&of))
         openPath(path);
@@ -586,7 +586,7 @@ static void exportOne(bool native)
         std::wstring e = nativeExport(catalog, r, data, converted);
         if (e.empty())
         {
-            alert(L"Pas de format natif disponible pour ce type. Utilisez Export brut.");
+            alert(L"No native export format is available for this resource type. Use Export Raw.");
             return;
         }
         ext = e;
@@ -601,15 +601,16 @@ static void exportOne(bool native)
     of.hwndOwner     = frame;
     of.lpstrFile     = path;
     of.nMaxFile      = MAX_PATH;
-    of.lpstrFilter   = L"Fichier exporte\0*.*\0";
+    of.lpstrTitle    = native ? L"Export Native Resource" : L"Export Raw Resource";
+    of.lpstrFilter   = L"Exported file\0*.*\0";
     of.lpstrDefExt   = ext.c_str() + 1;
     of.Flags         = OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
     if (GetSaveFileNameW(&of))
     {
         if (writeNew(path, p, n))
-            say(L"Export termine : " + std::wstring(path));
+            say(L"Export complete: " + std::wstring(path));
         else
-            alert(L"Ecriture impossible. Aucun fichier existant ne sera remplace.");
+            alert(L"Could not write the file. Existing files are never overwritten.");
     }
 }
 
@@ -641,7 +642,7 @@ static void exportAll()
         return;
     BROWSEINFOW bi   = { 0 };
     bi.hwndOwner     = frame;
-    bi.lpszTitle     = L"Choisir le dossier de destination";
+    bi.lpszTitle     = L"Choose the destination folder";
     bi.ulFlags       = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
     LPITEMIDLIST pid = SHBrowseForFolderW(&bi);
     if (!pid)
@@ -659,7 +660,7 @@ static void exportAll()
             break;
         if (GetLastError() != ERROR_ALREADY_EXISTS || i == 999)
         {
-            alert(L"Impossible de creer le dossier d'export.");
+            alert(L"Could not create the export folder.");
             return;
         }
     }
@@ -701,9 +702,9 @@ static void exportAll()
                   idx.size() * sizeof(wchar_t)))
         ++failures;
     SetCursor(LoadCursor(0, IDC_ARROW));
-    std::wstring result = number(Dword(rawCount)) + L" ressources brutes, "
-                          + number(Dword(nativeCount)) + L" fichiers natifs, "
-                          + number(Dword(failures)) + L" erreurs.\r\n" + dir;
+    std::wstring result = number(Dword(rawCount)) + L" raw resources, "
+                          + number(Dword(nativeCount)) + L" native files, "
+                          + number(Dword(failures)) + L" errors.\r\n" + dir;
     say(result.substr(0, result.find(L'\r')));
     MessageBoxW(
         frame, result.c_str(), appName, MB_OK | (failures ? MB_ICONWARNING : MB_ICONINFORMATION));
@@ -771,20 +772,20 @@ static LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
             frame      = hwnd;
             HMENU menu = CreateMenu(), file = CreatePopupMenu(), view = CreatePopupMenu(),
                   help = CreatePopupMenu();
-            AppendMenuW(file, MF_STRING, ID_OPEN, L"&Ouvrir...\tCtrl+O");
-            AppendMenuW(file, MF_STRING, ID_RAW, L"Exporter &brut...\tCtrl+S");
-            AppendMenuW(file, MF_STRING, ID_NATIVE, L"Exporter &natif...");
-            AppendMenuW(file, MF_STRING, ID_ALL, L"Exporter &tout...\tCtrl+E");
+            AppendMenuW(file, MF_STRING, ID_OPEN, L"&Open...\tCtrl+O");
+            AppendMenuW(file, MF_STRING, ID_RAW, L"Export &Raw...\tCtrl+S");
+            AppendMenuW(file, MF_STRING, ID_NATIVE, L"Export &Native...");
+            AppendMenuW(file, MF_STRING, ID_ALL, L"Export &All...\tCtrl+E");
             AppendMenuW(file, MF_SEPARATOR, 0, 0);
-            AppendMenuW(file, MF_STRING, ID_EXIT, L"&Quitter");
+            AppendMenuW(file, MF_STRING, ID_EXIT, L"E&xit");
             AppendMenuW(view, MF_STRING, ID_HEX, L"&Hexadecimal\tCtrl+H");
-            AppendMenuW(help, MF_STRING, ID_ABOUT, L"A propos");
-            AppendMenuW(menu, MF_POPUP, (UINT_PTR) file, L"&Fichier");
-            AppendMenuW(menu, MF_POPUP, (UINT_PTR) view, L"&Affichage");
-            AppendMenuW(menu, MF_POPUP, (UINT_PTR) help, L"&Aide");
+            AppendMenuW(help, MF_STRING, ID_ABOUT, L"&About");
+            AppendMenuW(menu, MF_POPUP, (UINT_PTR) file, L"&File");
+            AppendMenuW(menu, MF_POPUP, (UINT_PTR) view, L"&View");
+            AppendMenuW(menu, MF_POPUP, (UINT_PTR) help, L"&Help");
             SetMenu(hwnd, menu);
             const wchar_t* labels[] = {
-                L"Ouvrir...", L"Export brut", L"Export natif", L"Exporter tout", L"Hexa / apercu"
+                L"Open...", L"Export Raw", L"Export Native", L"Export All", L"Hex / Preview"
             };
             const int ids[] = { ID_OPEN, ID_RAW, ID_NATIVE, ID_ALL, ID_HEX };
             for (int i = 0; i < 5; ++i)
@@ -919,8 +920,8 @@ static LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
                     break;
                 case ID_ABOUT:
                     MessageBoxW(hwnd,
-                                L"GaspardRessource 1.0\nExplorateur Win32 en lecture seule.\nPE32 "
-                                L"/ PE32+ / RES Win32.",
+                                L"GaspardRessource 1.0\nRead-only Win32 resource explorer.\nPE32 "
+                                L"/ PE32+ / Win32 RES.",
                                 appName,
                                 MB_OK | MB_ICONINFORMATION);
                     break;
